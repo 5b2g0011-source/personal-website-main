@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的部落格</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Noto+Serif+TC:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f7;
+    --sidebar-bg: #f4f2ee;
+    --text: #1a1a1a;
+    --muted: #888;
+    --accent: #2c5f8a;
+    --accent2: #c0392b;
+    --border: #e0dbd2;
+    --card-bg: #ffffff;
+    --tag-bg: #eef2f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Serif TC', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color .2s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active { color: var(--accent); }
+
+  .nav-icons { display: flex; gap: 1rem; }
+  .nav-icons button {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 1rem;
+    transition: color .2s;
+  }
+  .nav-icons button:hover { color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    max-width: 1060px;
+    margin: 0 auto;
+    gap: 2rem;
+    padding: 2rem 1rem;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: sticky;
+    top: 72px;
+    align-self: start;
+  }
+
+  .sidebar-profile {
+    text-align: left;
+  }
+
+  .avatar-box {
+    width: 54px;
+    height: 54px;
+    background: var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: .8rem;
+  }
+
+  .sidebar-profile h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    margin-bottom: .4rem;
+  }
+
+  .sidebar-profile p {
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .sidebar-section h4 {
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .8rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .recent-posts { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+
+  .recent-posts li {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    cursor: pointer;
+  }
+
+  .recent-thumb {
+    width: 44px;
+    height: 44px;
+    background: var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .65rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .recent-posts .post-meta {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+  }
+
+  .recent-posts .post-title {
+    font-size: .8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+    transition: color .2s;
+  }
+
+  .recent-posts li:hover .post-title { color: var(--accent); }
+
+  .recent-posts .post-date {
+    font-size: .68rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .sidebar-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  .tag {
+    font-size: .68rem;
+    padding: .2rem .55rem;
+    background: var(--tag-bg);
+    border-radius: 3px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tag:hover { background: var(--accent); color: #fff; }
+
+  .sidebar-about p {
+    font-size: .8rem;
+    line-height: 1.7;
+    color: #555;
+  }
+
+  .learn-more {
+    display: inline-block;
+    margin-top: .6rem;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    color: var(--accent);
+    text-decoration: none;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .sidebar-dots {
+    display: flex;
+    gap: .4rem;
+    margin-top: .5rem;
+  }
+
+  .sidebar-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .sidebar-dots span:first-child { background: var(--text); }
+
+  /* ── MAIN ── */
+  main { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+
+  .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); }
+
+  .card-header {
+    padding: 1.4rem 1.6rem .2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: color .2s;
+  }
+
+  .card-header h2:hover { color: var(--accent); }
+
+  .card-meta-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .card-date {
+    font-size: .68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: .05em;
+  }
+
+  .author-chip {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    justify-content: flex-end;
+    margin-top: .3rem;
+  }
+
+  .author-chip span {
+    font-size: .72rem;
+    color: var(--muted);
+  }
+
+  .author-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #fff;
+    font-size: .6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .card-img {
+    margin: 1rem 1.6rem;
+    height: 220px;
+    background: linear-gradient(135deg, #e8e4dc 0%, #d4cfc5 100%);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: .9rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .05em;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,.08) 20px,
+      rgba(255,255,255,.08) 40px
+    );
+  }
+
+  .card-body {
+    padding: .4rem 1.6rem 1.4rem;
+  }
+
+  .card-excerpt {
+    font-size: .875rem;
+    line-height: 1.8;
+    color: #444;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-tags {
+    margin-top: .8rem;
+    display: flex;
+    gap: .4rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── EVENT CARD ── */
+  .event-card .card-header { padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .event-card .card-header h2 { font-size: 1rem; letter-spacing: .1em; text-transform: uppercase; }
+
+  .event-list { list-style: none; }
+
+  .event-item {
+    padding: 1.2rem 1.6rem;
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+
+  .event-item:last-child { border-bottom: none; }
+  .event-item:hover { background: #fdfcfa; }
+
+  .event-date-badge {
+    width: 52px;
+    flex-shrink: 0;
+    background: var(--text);
+    color: #fff;
+    border-radius: 4px;
+    padding: .4rem .3rem;
+    text-align: center;
+  }
+
+  .event-date-badge .month {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .6rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .event-date-badge .day {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1;
+    display: block;
+    margin-top: .1rem;
+  }
+
+  .event-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: .25rem;
+    cursor: pointer;
+    transition: color .2s;
+  }
+
+  .event-info h3:hover { color: var(--accent); }
+
+  .event-where {
+    font-size: .7rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: .05em;
+    margin-bottom: .5rem;
+  }
+
+  .event-desc {
+    font-size: .8rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: .7rem;
+  }
+
+  .btn-register {
+    display: inline-block;
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: .28rem .7rem;
+    cursor: pointer;
+    background: none;
+    color: var(--text);
+    font-family: 'Noto Serif TC', serif;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+
+  .btn-register:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: .68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: .08em;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* ── SEARCH OVERLAY ── */
+  .search-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(250,249,247,.95);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 120px;
+  }
+
+  .search-overlay.open { display: flex; }
+
+  .search-box {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .search-box input {
+    width: 100%;
+    font-size: 1.4rem;
+    font-family: 'Playfair Display', serif;
+    border: none;
+    border-bottom: 2px solid var(--text);
+    background: transparent;
+    padding: .5rem 0;
+    outline: none;
+    color: var(--text);
+  }
+
+  .search-hint {
+    font-size: .75rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .05em;
+  }
+
+  .search-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 2rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  /* ── PAGE SECTIONS (hidden by default) ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  #home-page { display: block; }
+
+  /* ── TRIP PAGE FULLSCREEN ── */
+  #trip-page.active {
+    position: fixed; inset: 0;
+    background: var(--bg); z-index: 150;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .trip-topbar {
+    background: var(--card-bg); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; height: 56px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; z-index: 20;
+  }
+  .trip-topbar-brand { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; letter-spacing:.04em; }
+  .trip-back-btn {
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:none; border:1px solid var(--border); padding:.35rem .9rem;
+    border-radius:4px; cursor:pointer; font-family:'JetBrains Mono',monospace;
+    font-size:.7rem; color:var(--muted); letter-spacing:.06em;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .trip-back-btn:hover { background:var(--text); color:#fff; border-color:var(--text); }
+
+  /* hero strip */
+  .trip-hero-strip {
+    background: var(--text); color:#fff;
+    padding: 1.4rem 2rem; flex-shrink:0;
+  }
+  .trip-hero-strip h1 { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:.2rem; }
+  .trip-hero-strip p { font-family:'JetBrains Mono',monospace; font-size:.68rem; opacity:.5; letter-spacing:.06em; margin-bottom:.9rem; }
+  .trip-hero-chips { display:flex; gap:.5rem; flex-wrap:wrap; }
+  .trip-hero-chip {
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+    border-radius:20px; padding:.2rem .7rem;
+    font-size:.67rem; font-family:'JetBrains Mono',monospace; color:rgba(255,255,255,.75);
+  }
+
+  /* main split */
+  .trip-split { display:flex; flex:1; overflow:hidden; }
+
+  /* LEFT: day nav */
+  .trip-daynav {
+    width:270px; flex-shrink:0;
+    background:var(--card-bg); border-right:1px solid var(--border);
+    overflow-y:auto; padding:1.6rem 0 2rem;
+    display:flex; flex-direction:column;
+  }
+  .trip-daynav-label {
+    font-family:'JetBrains Mono',monospace; font-size:.72rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+    padding:0 1.6rem .9rem;
+  }
+  .day-nav-btn {
+    display:flex; flex-direction:column; padding:1.2rem 1.6rem;
+    cursor:pointer; border:none; background:none; text-align:left;
+    border-left:4px solid transparent; transition:background .15s, border-color .15s; width:100%;
+    min-height:72px; justify-content:center;
+  }
+  .day-nav-btn:hover { background:#f5f4f1; }
+  .day-nav-btn.active { background:#eef2f7; border-left-color:var(--accent); }
+  .day-nav-num { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.25rem; }
+  .day-nav-title { font-family:'Noto Serif TC',serif; font-size:.92rem; font-weight:500; color:var(--text); line-height:1.45; }
+  .day-nav-btn.active .day-nav-num,
+  .day-nav-btn.active .day-nav-title { color:var(--accent); }
+  .trip-daynav-divider { height:1px; background:var(--border); margin:.5rem 1.4rem; }
+
+  /* tips in sidebar */
+  .trip-daynav-tips { padding:.8rem 1.4rem 0; }
+  .trip-daynav-tips-label { font-family:'JetBrains Mono',monospace; font-size:.56rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:.5rem; }
+  .trip-daynav-tips ul { list-style:none; display:flex; flex-direction:column; gap:.3rem; }
+  .trip-daynav-tips li { font-size:.68rem; color:#666; font-family:'JetBrains Mono',monospace; }
+
+  /* RIGHT: timeline content */
+  .trip-content { flex:1; overflow-y:auto; padding:2rem 2.5rem 4rem; }
+  .day-panel { display:none; }
+  .day-panel.active { display:block; }
+  .day-panel-header { margin-bottom:1.6rem; }
+  .day-panel-header h2 { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; margin-bottom:.2rem; }
+  .day-panel-header p { font-family:'JetBrains Mono',monospace; font-size:.68rem; color:var(--muted); letter-spacing:.06em; }
+
+  /* timeline */
+  .tl { display:flex; flex-direction:column; }
+  .tl-item { display:flex; gap:1rem; }
+  .tl-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; width:52px; }
+  .tl-time { font-family:'JetBrains Mono',monospace; font-size:.6rem; color:var(--muted); letter-spacing:.03em; white-space:nowrap; padding-top:3px; }
+  .tl-spine { display:flex; flex-direction:column; align-items:center; flex:1; }
+  .tl-dot { width:9px; height:9px; border-radius:50%; background:#fff; border:2px solid var(--accent); flex-shrink:0; margin-top:4px; }
+  .tl-dot.xfer { border-color:var(--border); background:var(--border); width:5px; height:5px; margin:6px 2px 0; }
+  .tl-line { width:1px; flex:1; background:var(--border); margin-top:4px; min-height:12px; }
+  .tl-right { flex:1; padding-bottom:1.1rem; }
+  .tl-card {
+    background:var(--card-bg); border:1px solid var(--border); border-radius:6px;
+    padding:.85rem 1rem; transition:box-shadow .15s, transform .15s;
+  }
+  .tl-card:hover { box-shadow:0 3px 14px rgba(0,0,0,.07); transform:translateY(-1px); }
+  .tl-card h4 { font-size:.87rem; font-weight:600; margin-bottom:.18rem; }
+  .tl-card p { font-size:.72rem; color:var(--muted); line-height:1.6; font-family:'JetBrains Mono',monospace; }
+  .tl-xfer {
+    font-size:.68rem; color:var(--muted); font-family:'JetBrains Mono',monospace;
+    background:#f5f4f1; border-radius:4px; border-left:2px solid var(--border);
+    padding:.3rem .8rem; align-self:flex-start;
+  }
+  .spot-map-link {
+    display:inline-flex; align-items:center; gap:.3rem;
+    font-size:.65rem; color:var(--accent); text-decoration:none;
+    font-family:'JetBrains Mono',monospace;
+    border:1px solid var(--accent); border-radius:3px;
+    padding:.18rem .5rem; margin-top:.45rem;
+    transition:background .2s, color .2s; white-space:nowrap;
+  }
+  .spot-map-link:hover { background:var(--accent); color:#fff; }
+
+  /* Languages / Countries page */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .lang-card, .country-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: box-shadow .2s, transform .15s;
+  }
+
+  .lang-card:hover, .country-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    transform: translateY(-2px);
+  }
+
+  .lang-icon, .country-flag {
+    font-size: 2rem;
+    margin-bottom: .6rem;
+  }
+
+  .lang-card h3, .country-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem;
+    font-weight: 700;
+    margin-bottom: .25rem;
+  }
+
+  .lang-card p, .country-card p {
+    font-size: .75rem;
+    color: var(--muted);
+    line-height: 1.5;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: .7rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width .6s ease;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: .3rem;
+    letter-spacing: .02em;
+  }
+
+  .page-subtitle {
+    font-size: .78rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .06em;
+    margin-bottom: 1.4rem;
+  }
+
+  /* Wishlist page */
+  .wish-list { display: flex; flex-direction: column; gap: .8rem; margin-top: 1rem; }
+
+  .wish-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: box-shadow .15s;
+  }
+
+  .wish-item:hover { box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+
+  .wish-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--border);
+    font-weight: 700;
+    min-width: 32px;
+  }
+
+  .wish-info h3 {
+    font-size: .9rem;
+    font-weight: 500;
+    margin-bottom: .2rem;
+  }
+
+  .wish-info p {
+    font-size: .75rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .wish-status {
+    margin-left: auto;
+    font-size: .65rem;
+    padding: .2rem .55rem;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .05em;
+  }
+
+  .status-done { background: #e8f5e9; color: #2e7d32; }
+  .status-soon { background: #fff3e0; color: #e65100; }
+  .status-dream { background: var(--tag-bg); color: var(--muted); }
+
+  /* ── HOMEWORK PAGE ── */
+  .hw-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+
+  .hw-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    transition: box-shadow .2s, transform .15s;
+    cursor: pointer;
+  }
+
+  .hw-item:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    transform: translateY(-2px);
+  }
+
+  .hw-num-badge {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: var(--tag-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .hw-info { flex: 1; }
+
+  .hw-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem;
+    font-weight: 700;
+    margin-bottom: .3rem;
+    letter-spacing: .03em;
+    transition: color .2s;
+  }
+
+  .hw-item:hover .hw-info h3 { color: var(--accent); }
+
+  .hw-info p {
+    font-size: .75rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .hw-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .4rem;
+    flex-shrink: 0;
+  }
+
+  .hw-status {
+    font-size: .65rem;
+    padding: .2rem .6rem;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  .hw-date {
+    font-size: .65rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .04em;
+  }
+
+  .status-pending { background: var(--tag-bg); color: var(--muted); }
+  .status-wip     { background: #fff3e0; color: #e65100; }
+  .status-done    { background: #e8f5e9; color: #2e7d32; }
+
+  .hw-empty {
+    background: var(--card-bg);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 3rem 1.4rem;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    margin-top: 1rem;
+  }
+
+  .hw-empty-icon { font-size: 2rem; margin-bottom: .8rem; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; }
+    .nav-links { gap: 1rem; }
+    .hw-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">✦ 我的個人網站</a>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home', this)">首頁</a></li>
+    <li><a href="#" onclick="showPage('code', this)">學習過的程式</a></li>
+    <li><a href="#" onclick="showPage('countries', this)">去過的國家</a></li>
+    <li><a href="#" onclick="showPage('wishlist', this)">願望清單</a></li>
+    <li><a href="#" onclick="showPage('homework', this)">作品集</a></li>
+    <li><a href="#" onclick="showPage('about', this)">關於我</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button onclick="toggleSearch()" title="搜尋">🔍</button>
+    <button title="選單">☰</button>
+  </div>
+</nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay">
+  <button class="search-close" onclick="toggleSearch()">✕</button>
+  <div class="search-box">
+    <input type="text" placeholder="搜尋文章⋯" autofocus>
+    <p class="search-hint">按 ESC 關閉</p>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-profile">
+      <div class="avatar-box">🧑‍💻</div>
+      <h2>品齊的個人網站</h2>
+      <p>記錄生活、程式<br>與世界的足跡</p>
+    </div>
+
+    <!-- 自我介紹區 -->
+    <div class="sidebar-section">
+      <h4>關於我</h4>
+      <div style="display:flex; flex-direction:column; gap:.55rem;">
+        <div style="display:flex; align-items:center; gap:.5rem; font-size:.78rem;">
+          <span style="font-size:.85rem;">🎓</span>
+          <span style="color:#444;">南台科技大學・資工系</span>
+        </div>
+        <div style="display:flex; align-items:flex-start; gap:.5rem; font-size:.78rem;">
+          <span style="font-size:.85rem; margin-top:.05rem;">🎮</span>
+          <span style="color:#444;">打遊戲・聽音樂・看書</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:.6rem; margin-top:.3rem;">
+          <a href="https://www.instagram.com/chichi_03_07/" target="_blank" title="Instagram"
+            style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:6px; background:var(--tag-bg); border:1px solid var(--border); transition:background .2s;"
+            onmouseover="this.style.background='#e1306c'; this.querySelector('svg').style.fill='#fff'"
+            onmouseout="this.style.background='var(--tag-bg)'; this.querySelector('svg').style.fill='#888'">
+            <svg width="15" height="15" viewBox="0 0 24 24" style="fill:#888; transition:fill .2s;">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.246-2.242-1.308-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.246 3.608-1.308C8.416 2.175 8.796 2.163 12 2.163zm0-2.163C8.741 0 8.332.014 7.052.072 5.197.157 3.355.673 2.014 2.014.673 3.355.157 5.197.072 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.085 1.855.601 3.697 1.942 5.038 1.341 1.341 3.183 1.857 5.038 1.942C8.332 23.986 8.741 24 12 24s3.668-.014 4.948-.072c1.855-.085 3.697-.601 5.038-1.942 1.341-1.341 1.857-3.183 1.942-5.038C23.986 15.668 24 15.259 24 12s-.014-3.668-.072-4.948c-.085-1.855-.601-3.697-1.942-5.038C20.645.673 18.803.157 16.948.072 15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+            </svg>
+          </a>
+          <a href="https://www.facebook.com/chen.xiao.qi.544517" target="_blank" title="Facebook"
+            style="display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:6px; background:var(--tag-bg); border:1px solid var(--border); transition:background .2s;"
+            onmouseover="this.style.background='#1877f2'; this.querySelector('svg').style.fill='#fff'"
+            onmouseout="this.style.background='var(--tag-bg)'; this.querySelector('svg').style.fill='#888'">
+            <svg width="15" height="15" viewBox="0 0 24 24" style="fill:#888; transition:fill .2s;">
+              <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>最新文章</h4>
+      <ul class="recent-posts">
+        <li>
+          <a href="https://www.w3schools.com/html/" target="_blank" style="display:flex; align-items:flex-start; gap:.7rem; text-decoration:none; width:100%;">
+          <div class="recent-thumb"></div>
+          <div class="post-meta">
+            <span class="post-title">學習html、Css</span>
+            <span class="post-date">2026.03.19</span>
+          </div>
+          </a>
+        </li>
+        <li>
+          <div class="recent-thumb"></div>
+          <div class="post-meta">
+            <span class="post-title">資料結構概論</span>
+            <span class="post-date">2026.03.19</span>
+          </div>
+        </li>
+        <li>
+          <a href="https://www.w3schools.com/js/" target="_blank" style="display:flex; align-items:flex-start; gap:.7rem; text-decoration:none; width:100%;">
+          <div class="recent-thumb"></div>
+          <div class="post-meta">
+            <span class="post-title">JavaScript學習</span>
+            <span class="post-date">2026.03.19</span>
+          </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>標籤</h4>
+      <div class="sidebar-tags">
+        <span class="tag">Python</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Html</span>
+        <span class="tag">Css</span>
+        <span class="tag">旅遊</span>
+        <span class="tag">筆記</span>
+        <span class="tag">生活</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section sidebar-about">
+      <h4>關於我</h4>
+      <p>熱愛程式開發與旅行，用文字記錄走過的地方與學習的技術。</p>
+      <a class="learn-more" href="#" onclick="showPage('about', null)">了解更多 →</a>
+    </div>
+
+    <div class="sidebar-dots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HOME PAGE -->
+    <div id="home-page" class="page active">
+
+      <!-- 精選文章 -->
+      <article class="card">
+        <div class="card-header">
+          <h2>韓國三日——古都與潮流的都市記憶</h2>
+          <div class="card-meta-right">
+            <div class="card-date">MARCH 10, 2025</div>
+            <div class="author-chip">
+              <span>作者</span>
+              <div class="author-avatar">我</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin:1rem 1.6rem;">
+          <div style="overflow:hidden; border-radius:6px; height:180px; transition:transform .3s, box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 12px 28px rgba(0,0,0,.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <img src="1.jpg" alt="圖片1" style="width:100%; height:100%; object-fit:cover; display:block;">
+          </div>
+          <div style="overflow:hidden; border-radius:6px; height:180px; transition:transform .3s, box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 12px 28px rgba(0,0,0,.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <img src="2.jpg" alt="圖片2" style="width:100%; height:100%; object-fit:cover; display:block;">
+          </div>
+          <div style="overflow:hidden; border-radius:6px; height:180px; transition:transform .3s, box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 12px 28px rgba(0,0,0,.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <img src="3.jpg" alt="圖片3" style="width:100%; height:100%; object-fit:cover; display:block;">
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-excerpt">奔向韓國的海灘與美食，趕在雨季前體驗悠閒步調，並順遊古城，感受與印象中全然不同——深植於城市血脈的韓流文化、五彩斑斕的市場小吃、還有無處不在的泡菜香氣。</p>
+          <div class="card-tags">
+            <span class="tag">韓國</span>
+            <span class="tag">首爾、釜山</span>
+            <span class="tag">旅遊筆記</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 近期活動/事件 -->
+      <div class="card event-card">
+        <div class="card-header">
+          <h2>近期計畫</h2>
+        </div>
+        <ul class="event-list">
+          <li class="event-item">
+            <div class="event-date-badge">
+              <span class="month">APR</span>
+              <span class="day">18</span>
+            </div>
+            <div class="event-info">
+              <h3>學習html css JavaScript</h3>
+              <div class="event-where">線上自學(w3school) | 預計 4 週</div>
+              <p class="event-desc">從網頁架構、視覺美化到互動邏輯，親手打造專屬的響應式個人作品集</p>
+              <button class="btn-register" onclick="showPage('progress', null)">查看進度 →</button>
+            </div>
+          </li>
+          <li class="event-item">
+            <div class="event-date-badge">
+              <span class="month">JUN</span>
+              <span class="day">07</span>
+            </div>
+            <div class="event-info">
+              <h3>下一站：日本</h3>
+              <div class="event-where">日本 | 5 天 4 夜</div>
+              <p class="event-desc">去日本放空吧！海灘的美食、古城的街道，在雨季前預約一場不趕路的旅行。</p>
+              <button class="btn-register" onclick="showPage('trip', null)">行程規劃 →</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 第二篇文章 -->
+      <article class="card">
+        <div class="card-header">
+          <h2>資料結構概論——從陣列到樹狀結構的學習筆記</h2>
+          <div class="card-meta-right">
+            <div class="card-date">FEB 22, 2025</div>
+            <div class="author-chip">
+              <span>作者</span>
+              <div class="author-avatar">我</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-excerpt">從 Array、Linked List 到 Stack、Queue，再到 Tree 和 Graph，這一路學下來才發現資料結構不只是考試題目——每一種結構背後都有它最適合的應用場景。搞懂它們，寫程式的思路會完全不一樣……</p>
+          <div class="card-tags">
+            <span class="tag">資料結構</span>
+            <span class="tag">演算法</span>
+            <span class="tag">學習筆記</span>
+          </div>
+        </div>
+      </article>
+
+    </div><!-- /home-page -->
+
+    <!-- PROGRESS PAGE -->
+    <div id="progress-page" class="page">
+      <button onclick="showPage('home', document.querySelector('.nav-links a'))" style="display:inline-flex; align-items:center; gap:.5rem; background:none; border:1px solid var(--border); padding:.45rem 1rem; border-radius:4px; cursor:pointer; font-family:'Noto Serif TC',serif; font-size:.8rem; color:var(--text); margin-bottom:1.8rem; transition:background .2s, color .2s;" onmouseover="this.style.background='var(--text)';this.style.color='#fff'" onmouseout="this.style.background='none';this.style.color='var(--text)'">← 返回首頁</button>
+      <h1 class="page-title">學習進度</h1>
+      <p class="page-subtitle">HTML · CSS · JAVASCRIPT</p>
+      <div class="card" style="padding:2rem; margin-top:1rem;">
+        <p style="font-size:.9rem; line-height:2; color:#444;">
+          目前正在透過 W3School 系統學習網頁前端三大核心技術，預計四週內完成基礎階段。
+        </p>
+        <br>
+        <div style="display:flex; flex-direction:column; gap:1.2rem; margin-top:.5rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:.4rem; font-size:.8rem;">
+              <span>HTML</span><span style="color:var(--muted); font-family:'JetBrains Mono',monospace;">80%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:.4rem; font-size:.8rem;">
+              <span>CSS</span><span style="color:var(--muted); font-family:'JetBrains Mono',monospace;">65%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:.4rem; font-size:.8rem;">
+              <span>JavaScript</span><span style="color:var(--muted); font-family:'JetBrains Mono',monospace;">40%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRIP PAGE – tab layout -->
+    <div id="trip-page" class="page">
+      <div class="trip-topbar">
+        <span class="trip-topbar-brand">下一站：日本 🇯🇵</span>
+        <button class="trip-back-btn" onclick="showPage('home', document.querySelector('.nav-links a'))">← 返回首頁</button>
+      </div>
+      <div class="trip-hero-strip">
+        <h1>下一站：日本</h1>
+        <p>JUN 07–11, 2025 · 5 天 4 夜 · 東京 → 京都 → 大阪</p>
+        <div class="trip-hero-chips">
+          <span class="trip-hero-chip">✈️ 桃園 → 成田</span>
+          <span class="trip-hero-chip">🏙 東京 2 夜</span>
+          <span class="trip-hero-chip">⛩ 京都 1 夜</span>
+          <span class="trip-hero-chip">🍜 大阪 1 夜</span>
+        </div>
+      </div>
+      <div class="trip-split">
+        <nav class="trip-daynav">
+          <div class="trip-daynav-label">行程天數</div>
+          <button class="day-nav-btn active" onclick="switchDay(1,this)"><span class="day-nav-num">Day 1 · Jun 07</span><span class="day-nav-title">抵達東京 · 淺草 · 上野</span></button>
+          <button class="day-nav-btn" onclick="switchDay(2,this)"><span class="day-nav-num">Day 2 · Jun 08</span><span class="day-nav-title">澀谷 · 原宿 · 新宿</span></button>
+          <button class="day-nav-btn" onclick="switchDay(3,this)"><span class="day-nav-num">Day 3 · Jun 09</span><span class="day-nav-title">新幹線 · 京都</span></button>
+          <button class="day-nav-btn" onclick="switchDay(4,this)"><span class="day-nav-num">Day 4 · Jun 10</span><span class="day-nav-title">金閣寺 · 哲學之道 · 大阪</span></button>
+          <button class="day-nav-btn" onclick="switchDay(5,this)"><span class="day-nav-num">Day 5 · Jun 11</span><span class="day-nav-title">大阪城 · 回台灣</span></button>
+          <div class="trip-daynav-divider"></div>
+          <div class="trip-daynav-tips">
+            <div class="trip-daynav-tips-label">📝 小提醒</div>
+            <ul>
+              <li>💳 JR Pass 7 日券</li>
+              <li>📶 租 Wi-Fi / SIM</li>
+              <li>☔ 6 月帶折疊傘</li>
+              <li>💴 備日幣 ¥30,000+</li>
+              <li>🎟 景點早上去人少</li>
+            </ul>
+          </div>
+        </nav>
+        <div class="trip-content">
+
+          <div class="day-panel active" id="day-panel-1">
+            <div class="day-panel-header"><h2>抵達東京 · 淺草 · 上野</h2><p>Day 1 · June 07, 2025</p></div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">13:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>成田國際機場</h4><p>入境 · 購買 Suica 交通卡 · 搭 Narita Express 進市區約 90 分</p><a href="https://maps.google.com/?q=成田国際空港" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 搭 JR 山手線至上野站（約 15 min）</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">15:30</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>淺草寺 Senso-ji</h4><p>雷門大燈籠、仲見世通商店街 · 東京最古老寺廟 · 免費參拜</p><a href="https://maps.google.com/?q=浅草寺,東京" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">17:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>晴空塔 Tokyo Skytree</h4><p>步行可達 · 傍晚光線最美 · 可選擇是否上觀景台（¥2,100~）</p><a href="https://maps.google.com/?q=東京スカイツリー" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">19:00</span><div class="tl-spine"><div class="tl-dot"></div></div></div><div class="tl-right"><div class="tl-card"><h4>晚餐：上野阿美橫丁</h4><p>露天市場、海鮮燒烤、居酒屋林立 · 熱鬧又平價</p><a href="https://maps.google.com/?q=アメ横,上野" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+            </div>
+          </div>
+
+          <div class="day-panel" id="day-panel-2">
+            <div class="day-panel-header"><h2>澀谷 · 原宿 · 新宿</h2><p>Day 2 · June 08, 2025</p></div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">09:30</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>明治神宮</h4><p>晨間散步 · 幽靜的參道林蔭 · 免費參拜</p><a href="https://maps.google.com/?q=明治神宮,東京" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 步行 10 分至原宿駅</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">10:30</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>竹下通 Takeshita Street</h4><p>可麗餅、棉花糖、原宿系穿搭 · 熱鬧的年輕文化街</p><a href="https://maps.google.com/?q=竹下通,原宿" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 步行 5 分至澀谷</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">12:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>澀谷十字路口 Shibuya Crossing</h4><p>全球最繁忙路口 · 可至 Mag's Park 俯瞰最佳角度</p><a href="https://maps.google.com/?q=渋谷スクランブル交差点" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">14:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>午餐 + 購物：澀谷 Hikarie / 109</h4><p>流行時尚百貨 · 美食街選擇多元</p><a href="https://maps.google.com/?q=渋谷ヒカリエ" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 地鐵山手線至新宿（10 min）</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">17:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>新宿御苑</h4><p>雨季前的綠意盎然 · 適合散步放空 · 入場¥500</p><a href="https://maps.google.com/?q=新宿御苑" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">19:30</span><div class="tl-spine"><div class="tl-dot"></div></div></div><div class="tl-right"><div class="tl-card"><h4>晚餐：思い出横丁（新宿）</h4><p>充滿昭和氣息的小巷居酒屋 · 烤串、拉麵一條街</p><a href="https://maps.google.com/?q=思い出横丁,新宿" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+            </div>
+          </div>
+
+          <div class="day-panel" id="day-panel-3">
+            <div class="day-panel-header"><h2>新幹線出發 · 京都</h2><p>Day 3 · June 09, 2025</p></div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">08:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>東京站 → 京都站（新幹線 のぞみ）</h4><p>約 2h15min · 購買 JR Pass 最划算 · 記得預約座位</p><a href="https://maps.google.com/?q=東京駅" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 抵達京都，放行李至飯店後出發</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">11:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>伏見稻荷大社</h4><p>千本鳥居 · 爬山健腳路線 · 早午去人少 · 全天開放免費</p><a href="https://maps.google.com/?q=伏見稲荷大社" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 搭 JR 至嵯峨嵐山站（約 30 min）</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">14:30</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>嵐山竹林小徑</h4><p>翠綠竹海 · 散步約 20 分 · 接著可至天龍寺庭園</p><a href="https://maps.google.com/?q=嵐山竹林の道" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">16:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>渡月橋 Togetsukyo Bridge</h4><p>保津川景色 · 傍晚光線極美 · 附近可租自行車悠遊</p><a href="https://maps.google.com/?q=渡月橋,嵐山" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">19:00</span><div class="tl-spine"><div class="tl-dot"></div></div></div><div class="tl-right"><div class="tl-card"><h4>晚餐：京都錦市場周邊</h4><p>京都廚房 · 湯豆腐、京漬物、抹茶甜點樣樣有</p><a href="https://maps.google.com/?q=錦市場,京都" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+            </div>
+          </div>
+
+          <div class="day-panel" id="day-panel-4">
+            <div class="day-panel-header"><h2>金閣寺 · 哲學之道 → 前往大阪</h2><p>Day 4 · June 10, 2025</p></div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">09:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>金閣寺 Kinkaku-ji</h4><p>金箔覆蓋的舍利殿 · 倒映水面最美 · 入場¥500</p><a href="https://maps.google.com/?q=金閣寺,京都" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 公車至銀閣寺（約 40 min）</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">11:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>哲學之道 Philosopher's Path</h4><p>沿琵琶湖疏水道的散步步道 · 梅雨前期綠意最濃</p><a href="https://maps.google.com/?q=哲学の道,京都" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">12:30</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>午餐：南禪寺周邊湯豆腐</h4><p>京都傳統料理 · 南禪寺水路閣拍照 · 寺院入場免費</p><a href="https://maps.google.com/?q=南禅寺,京都" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 搭 JR 京都線至大阪（約 15 min）放行李</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">16:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>道頓堀 Dotonbori</h4><p>固力果看板、螃蟹道樂 · 章魚燒、大阪燒必吃</p><a href="https://maps.google.com/?q=道頓堀,大阪" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">18:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>黑門市場 Kuromon Ichiba</h4><p>大阪的廚房 · 海鮮即買即食 · 生蠔、海膽、和牛串</p><a href="https://maps.google.com/?q=黒門市場,大阪" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">20:00</span><div class="tl-spine"><div class="tl-dot"></div></div></div><div class="tl-right"><div class="tl-card"><h4>心齋橋 Shinsaibashi 夜逛</h4><p>購物商圈 · 藥妝掃貨 · 甜點 Pablo 起司塔必買</p><a href="https://maps.google.com/?q=心斎橋,大阪" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+            </div>
+          </div>
+
+          <div class="day-panel" id="day-panel-5">
+            <div class="day-panel-header"><h2>大阪城 · 難波 · 關西機場</h2><p>Day 5 · June 11, 2025</p></div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">09:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>大阪城公園</h4><p>天守閣、護城河 · 晨間人少最舒服 · 公園免費進入</p><a href="https://maps.google.com/?q=大阪城公園" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">11:00</span><div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-card"><h4>午餐 + 最後掃貨：難波 NAMBA</h4><p>最後零食補給、伴手禮收尾 · 炸串、烏龍麵</p><a href="https://maps.google.com/?q=なんば,大阪" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time"></span><div class="tl-spine"><div class="tl-dot xfer"></div><div class="tl-line"></div></div></div><div class="tl-right"><div class="tl-xfer">→ 搭南海電鐵 Rapi:t 至關西機場（約 38 min）</div></div></div>
+              <div class="tl-item"><div class="tl-left"><span class="tl-time">14:00</span><div class="tl-spine"><div class="tl-dot"></div></div></div><div class="tl-right"><div class="tl-card"><h4>關西國際機場 KIX</h4><p>提前 2.5 小時到 · 免稅購物 · 安全抵家 🏠</p><a href="https://maps.google.com/?q=関西国際空港" target="_blank" class="spot-map-link">📍 Google 地圖</a></div></div></div>
+            </div>
+          </div>
+
+        </div><!-- /.trip-content -->
+      </div><!-- /.trip-split -->
+    </div><!-- /#trip-page -->
+
+    <!-- CODE PAGE -->
+    <div id="code-page" class="page">
+      <h1 class="page-title">學習過的程式</h1>
+      <p class="page-subtitle">LANGUAGES & FRAMEWORKS I'VE STUDIED</p>
+      <div class="grid-2">
+        <div class="lang-card">
+          <div class="lang-icon">🐍</div>
+          <h3>Python</h3>
+          <p>爬蟲、資料分析、自動化腳本</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-icon">⚡</div>
+          <h3>JavaScript</h3>
+          <p>前端互動、Node.js、非同步</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-icon">⚛️</div>
+          <h3>React</h3>
+          <p>元件化、Hooks、SPA 開發</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:35%"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-icon">🎨</div>
+          <h3>HTML / CSS</h3>
+          <p>響應式排版、Flexbox、Grid</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-icon">🗄️</div>
+          <h3>SQL</h3>
+          <p>基礎查詢、JOIN、資料庫設計</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-icon">🐙</div>
+          <h3>Git / GitHub</h3>
+          <p>版本控制、分支管理、PR 流程</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNTRIES PAGE -->
+    <div id="countries-page" class="page">
+      <h1 class="page-title">去過的國家</h1>
+      <p class="page-subtitle">COUNTRIES I'VE VISITED</p>
+      <div class="grid-2">
+        <div class="country-card">
+          <div class="country-flag">🇯🇵</div>
+          <h3>日本</h3>
+          <p>東京、京都、大阪、札幌</p>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇰🇷</div>
+          <h3>韓國</h3>
+          <p>首爾、釜山</p>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇹🇭</div>
+          <h3>泰國</h3>
+          <p>曼谷、清邁、普吉島</p>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇸🇬</div>
+          <h3>新加坡</h3>
+          <p>花園城市、烏節路</p>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇭🇰</div>
+          <h3>香港</h3>
+          <p>九龍、港島、大嶼山</p>
+        </div>
+        <div class="country-card">
+          <div class="country-flag">🇲🇾</div>
+          <h3>馬來西亞</h3>
+          <p>吉隆坡、檳城</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHLIST PAGE -->
+    <div id="wishlist-page" class="page">
+      <h1 class="page-title">願望清單</h1>
+      <p class="page-subtitle">THINGS I WANT TO DO & LEARN</p>
+      <div class="wish-list">
+        <div class="wish-item">
+          <div class="wish-num">01</div>
+          <div class="wish-info">
+            <h3>完成個人作品集網站</h3>
+            <p>用html css JavaScript打造</p>
+          </div>
+          <span class="wish-status status-soon">進行中</span>
+        </div>
+        <div class="wish-item">
+          <div class="wish-num">02</div>
+          <div class="wish-info">
+            <h3>踏上歐洲土地</h3>
+            <p>義大利、西班牙、葡萄牙</p>
+          </div>
+          <span class="wish-status status-dream">夢想中</span>
+        </div>
+        <div class="wish-item">
+          <div class="wish-num">03</div>
+          <div class="wish-info">
+            <h3>學會基礎機器學習</h3>
+            <p>scikit-learn、線性回歸、分類</p>
+          </div>
+          <span class="wish-status status-soon">計畫中</span>
+        </div>
+        <div class="wish-item">
+          <div class="wish-num">04</div>
+          <div class="wish-info">
+            <h3>考試歐趴</h3>
+          </div>
+          <span class="wish-status status-soon">進行中</span>
+        </div>
+        <div class="wish-item">
+          <div class="wish-num">05</div>
+          <div class="wish-info">
+            <h3>更新20次個人網站內容</h3>
+            <p>持續記錄生活與技術</p>
+          </div>
+          <span class="wish-status status-dream">長期目標</span>
+        </div>
+        <div class="wish-item">
+          <div class="wish-num">06</div>
+          <div class="wish-info">
+            <h3>學習不同語言(日語、韓語)</h3>
+            <p>透過旅行加速學習</p>
+          </div>
+          <span class="wish-status status-soon">計畫中</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOMEWORK PAGE -->
+    <div id="homework-page" class="page">
+      <h2 class="page-title">作品集</h2>
+      <p class="page-subtitle">PORTFOLIO & PROJECTS</p>
+      
+      <div class="hw-list">
+        <div class="hw-item" onclick="window.location.href='WaterPuzzle.html'">
+          <div class="hw-num-badge">01</div>
+          <div class="hw-info">
+            <h3>2026 Water Puzzle Game</h3>
+            <p>這是一款基於 HTML5 Canvas 與 JavaScript 開發的益智遊戲。玩家需要將試管中不同顏色的水進行分類，直到每個試管都只有單一顏色。</p>
+          </div>
+          <div class="hw-meta">
+            <span class="hw-status status-done">已完成</span>
+            <span class="hw-date">2026.04.15</span>
+          </div>
+        </div>
+    
+        <div class="hw-item" onclick="window.location.href='mine.html'">
+          <div class="hw-num-badge">02</div>
+          <div class="hw-info">
+            <h3>2026 Mine Sweeper Game</h3>
+            <p>經典的經典掃地雷遊戲，使用 JavaScript 實作邏輯、並運用 Tailwind CSS 4 打造現代化且響應式的網頁介面。具備動態地雷生成、連鎖安全區展開、右鍵插旗與防爆防滑保護機制。</p>
+          </div>
+          <div class="hw-meta">
+            <span class="hw-status status-done">已完成</span>
+            <span class="hw-date">2026.05.27</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div id="about-page" class="page">
+      <div class="card" style="padding: 2rem;">
+        <h1 class="page-title">關於我</h1>
+        <p class="page-subtitle">ABOUT THIS BLOG</p>
+        <p style="font-size:.9rem; line-height:2; color:#444; max-width:560px;">
+          嗨，我是這個個人網站的主人。這裡記錄我在程式學習路上的點滴筆記、踏遍各地的旅行故事，以及生活裡那些值得留下來的瞬間。
+        </p>
+        <br>
+        <p style="font-size:.9rem; line-height:2; color:#444; max-width:560px;">
+          我相信「寫下來」是最好的學習方式，所以決定建立個人網站來整理自己的思考。如果你也有相同興趣，歡迎一起交流！
+        </p>
+        <br>
+        <div style="display:flex; gap:.6rem; flex-wrap:wrap;">
+          <span class="tag">程式學習</span>
+          <span class="tag">旅遊記錄</span>
+          <span class="tag">生活感悟</span>
+          <span class="tag">台南人</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  © 2025 我的部落格 &nbsp;·&nbsp; 用熱情與好奇心打造
+</footer>
+
+<script>
+  function previewCover(input) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('cover-img');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('cover-placeholder').style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  function showPage(name, linkEl) {
+    // hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // show target
+    const target = document.getElementById(name + '-page');
+    if (target) {
+      target.classList.add('active');
+      // trip page is fixed/fullscreen – scroll it internally; others scroll window
+      if (name === 'trip') {
+        target.scrollTop = 0;
+      } else {
+        // scroll DOWN so the main content area is visible (past the sidebar/hero)
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // extra offset for sticky nav
+          const navH = document.querySelector('nav').offsetHeight;
+          window.scrollBy({ top: -navH - 8, behavior: 'smooth' });
+        }, 10);
+      }
+    }
+    // update nav active state
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if (linkEl) linkEl.classList.add('active');
+    return false;
+  }
+
+  function toggleSearch() {
+    const overlay = document.getElementById('searchOverlay');
+    overlay.classList.toggle('open');
+    if (overlay.classList.contains('open')) {
+      overlay.querySelector('input').focus();
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('searchOverlay').classList.remove('open');
+    }
+  });
+
+  function switchDay(n, btn) {
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('day-panel-' + n);
+    if (panel) { panel.classList.add('active'); document.querySelector('.trip-content').scrollTop = 0; }
+    document.querySelectorAll('.day-nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+  document.querySelector('[onclick*="code"]').addEventListener('click', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.progress-fill').forEach(el => {
+        const w = el.style.width;
+        el.style.width = '0';
+        setTimeout(() => el.style.width = w, 50);
+      });
+    }, 50);
+  });
+  function showPage(pageId, linkEl) {
+    // 1. 切換頁面顯示
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const targetPage = document.getElementById(pageId + '-page');
+    if (targetPage) {
+      targetPage.classList.add('active');
+    }
+  
+    // 2. 更新導覽列 active 狀態
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if (linkEl) {
+      linkEl.classList.add('active');
+    }
+  
+    // 3. 執行捲動行為
+    // 如果點擊的是「首頁」，捲動到最上方
+    if (pageId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } 
+    // 如果是其他頁面，則滾動到該頁面內容的起始位置
+    else if (targetPage) {
+      // 延遲一下下確保頁面已經渲染顯示，再計算高度
+      setTimeout(() => {
+        const navHeight = document.querySelector('nav').offsetHeight;
+        const targetPosition = targetPage.getBoundingClientRect().top + window.pageYOffset - navHeight - 20;
+        
+        window.scrollTo({
+          top: targetPosition,
+          behavior: 'smooth'
+        });
+      }, 50);
+    }
+  
+    // 4. 特殊處理：如果是程式頁面，觸發進度條動畫
+    if (pageId === 'code') {
+      setTimeout(() => {
+        document.querySelectorAll('.progress-fill').forEach(el => {
+          const targetWidth = el.getAttribute('data-width') || el.style.width;
+          el.style.width = '0%';
+          setTimeout(() => el.style.width = targetWidth, 100);
+        });
+      }, 200);
+    }  
+    return false;
+  }
+</script>
+</body>
+</html>
